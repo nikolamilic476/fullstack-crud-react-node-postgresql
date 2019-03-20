@@ -1,4 +1,4 @@
-import React, { useRef, useEffect } from "react";
+import React, { useRef, useEffect, useState } from "react";
 
 //Libs
 
@@ -51,6 +51,8 @@ export default function ProductForm(props) {
   const sizeField = useFormInput(props.data.size);
   const descriptionField = useFormInput(props.data.description);
 
+  const [processingForm, setProcessingForm] = useState(false);
+
   //add all elements into array, so that will move next
   let currentFocusElementIndex = 0;
   const AllInputElements = [
@@ -68,7 +70,8 @@ export default function ProductForm(props) {
     inputElementName.current.focus();
   }, []);
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
+    setProcessingForm(true);
     e.preventDefault();
     const values = {
       name: nameField.value,
@@ -79,7 +82,8 @@ export default function ProductForm(props) {
       size: sizeField.value,
       description: descriptionField.value
     };
-    props.SubmitClick(values);
+    await props.SubmitClick(values);
+    setProcessingForm(false);
   }
 
   function KeyDownEvent(e) {
@@ -123,6 +127,7 @@ export default function ProductForm(props) {
             ApiUrl="category/search"
             id="category"
             name="category"
+            minimumInputLength={2}
             Ref={inputElementCategory}
             onInputKeyDown={KeyDownEvent}
             {...categoryField}
@@ -220,7 +225,7 @@ export default function ProductForm(props) {
         <Column span="3">-</Column>
         <Column span="9">
           <Button primary type="submit" ref={inputElementSubmit}>
-            {props.mode}
+            {processingForm ? "..." : props.mode}
           </Button>
         </Column>
       </FormRow>
